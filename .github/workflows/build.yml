@@ -18,6 +18,7 @@ jobs:
           chmod +x /usr/local/bin/makerom /usr/local/bin/bannertool
       - name: Build 3dsx and cia
         run: |
+          dkp-pacman -Sy --noconfirm 3ds-zlib 3ds-libogg 3ds-libvorbisidec 3ds-jansson
           for z in source.zip cia.zip; do unzip -o $z; done
           make
           bannertool makebanner -i cia/banner.png -a cia/audio.wav -o banner.bnr
