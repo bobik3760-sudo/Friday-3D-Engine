@@ -1,5 +1,7 @@
 name: Build 3DS
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -16,7 +18,7 @@ jobs:
           chmod +x /usr/local/bin/makerom /usr/local/bin/bannertool
       - name: Build 3dsx and cia
         run: |
-          if [ -f psych3ds.zip ]; then unzip -o psych3ds.zip -x '.github/*'; fi
+          for z in source.zip cia.zip; do unzip -o $z; done
           make
           bannertool makebanner -i cia/banner.png -a cia/audio.wav -o banner.bnr
           bannertool makesmdh -s "Psych 3DS" -l "Psych 3DS" -p "homebrew" -i cia/icon.png -o icon.smdh
@@ -26,5 +28,12 @@ jobs:
         with:
           name: psych3ds-build
           path: |
+            psych3ds.3dsx
+            psych3ds.cia
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Psych 3DS build ${{ github.run_number }}
+          files: |
             psych3ds.3dsx
             psych3ds.cia
